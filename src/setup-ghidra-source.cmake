@@ -57,7 +57,7 @@ if("${sleigh_RELEASE_TYPE}" STREQUAL "HEAD")
   # TODO: CMake only likes numeric characters in the version string....
   set(ghidra_head_version "12.3")
   set(ghidra_version "${ghidra_head_version}")
-  set(ghidra_head_git_tag "da1389b1a8c1fed99eecb306c2fac510d46bef2e")
+  set(ghidra_head_git_tag "2cd632d165458b778557647ad81bd0b3ac93b68e")
   set(ghidra_git_tag "${ghidra_head_git_tag}")
   set(ghidra_shallow FALSE)
   set(ghidra_patches
