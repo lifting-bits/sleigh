@@ -74,6 +74,7 @@ if("${sleigh_RELEASE_TYPE}" STREQUAL "HEAD")
     "${CMAKE_CURRENT_LIST_DIR}/patches/HEAD/0008-Fix-UBSAN-signed-left-shift-errors.patch"
     "${CMAKE_CURRENT_LIST_DIR}/patches/HEAD/0009-Use-std-stoull-instead-of-std-stoul-in-scan_number-f.patch"
     "${CMAKE_CURRENT_LIST_DIR}/patches/HEAD/0010-Check-stream-reads-when-decoding-XML-byte-chunks.patch"
+    "${CMAKE_CURRENT_LIST_DIR}/patches/HEAD/0011-Use-rel32-calls-in-x86-64-decompiler-datatests.patch"
   )
   string(SUBSTRING "${ghidra_git_tag}" 0 7 ghidra_short_commit)
 else()
