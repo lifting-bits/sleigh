@@ -87,10 +87,11 @@ jobs:
     - name: Install macOS system dependencies
       if: runner.os == 'macOS'
       run: |
-        echo "MACOSX_DEPLOYMENT_TARGET=10.15" >> ${GITHUB_ENV}
-        brew install --formula ccache
+        echo "MACOSX_DEPLOYMENT_TARGET=10.15" >> "$GITHUB_ENV"
+        # Build without ccache on Intel: Homebrew can pull in a source build of
+        # Python whose executables conflict with the runner's existing Python.
         if [[ "${{ matrix.os }}" != "macos-26-intel" ]]; then
-          brew install --formula doxygen graphviz
+          brew install --formula ccache doxygen graphviz
         fi
 
     - name: Install Windows system dependencies
@@ -109,6 +110,7 @@ jobs:
 
     - &restore-ccache
       name: Restore ccache
+      if: runner.os != 'macOS' || runner.arch != 'X64'
       id: ccache
       uses: actions/cache/restore@v6
       with:
@@ -117,6 +119,7 @@ jobs:
         restore-keys: ${{ env.CACHE_PREFIX }}
 
     - name: Setup ccache
+      if: matrix.os != 'macos-26-intel'
       working-directory: "${{ github.workspace }}"
       shell: cmake -P {0}
       run: |
@@ -300,11 +303,12 @@ jobs:
         draft: true
 
     - name: ccache stats
+      if: matrix.os != 'macos-26-intel'
       run: ccache -s
 
     - &save-ccache
       name: Save ccache
-      if: github.event_name == 'push' && github.ref == 'refs/heads/master' && steps.ccache.outputs.cache-hit != 'true'
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master' && steps.ccache.outputs.cache-primary-key != '' && steps.ccache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
         path: "${{ github.workspace }}/ccache"
