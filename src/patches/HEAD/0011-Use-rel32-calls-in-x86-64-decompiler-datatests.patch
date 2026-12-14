@@ -1,0 +1,100 @@
+From 4bce7667cf65162c3442ec4ee2fe0a28ebf37bb1 Mon Sep 17 00:00:00 2001
+From: Eric Kilmer <eric.kilmer@trailofbits.com>
+Date: Mon, 14 Dec 2026 09:02:03 -0500
+Subject: [PATCH] Use rel32 calls in x86-64 decompiler datatests
+
+The four synthetic fixtures used operand-size-overridden CALLs to reach labels above 64 KiB. Upstream commit 48fb92ed50 changes the rel16 target computation to truncate the address, so those calls no longer reach the named test callees.
+
+Encode ordinary x86-64 rel32 calls and adjust the relative displacements and shifted labels. Keep the targets, injected behavior, and test assertions intact.
+---
+ .../decompile/datatests/injectoverride.xml    |  2 +-
+ .../src/decompile/datatests/stackcorner.xml   | 22 +++++++++----------
+ .../src/decompile/datatests/stackreturn.xml   | 11 +++++-----
+ .../src/decompile/datatests/varcross.xml      |  4 ++--
+ 4 files changed, 20 insertions(+), 19 deletions(-)
+
+diff --git a/Ghidra/Features/Decompiler/src/decompile/datatests/injectoverride.xml b/Ghidra/Features/Decompiler/src/decompile/datatests/injectoverride.xml
+index 070958d6..ab36cc73 100644
+--- a/Ghidra/Features/Decompiler/src/decompile/datatests/injectoverride.xml
++++ b/Ghidra/Features/Decompiler/src/decompile/datatests/injectoverride.xml
+@@ -6,7 +6,7 @@
+ -->
+ <bytechunk space="ram" offset="0x18000c000" readonly="true">
+ 534883ec20ff1516000000c300000000
+-48b830c000800100000066e80200c300
++48b830c0008001000000e801000000c3
+ c320c0008001000000
+ </bytechunk>
+ <symbol space="ram" offset="0x18000c000" name="callind_inject"/>
+diff --git a/Ghidra/Features/Decompiler/src/decompile/datatests/stackcorner.xml b/Ghidra/Features/Decompiler/src/decompile/datatests/stackcorner.xml
+index dbeeee81..52a7296e 100644
+--- a/Ghidra/Features/Decompiler/src/decompile/datatests/stackcorner.xml
++++ b/Ghidra/Features/Decompiler/src/decompile/datatests/stackcorner.xml
+@@ -8,19 +8,19 @@
+ <binaryimage arch="x86:LE:64:default:gcc">
+ <bytechunk space="ram" offset="0x100000" readonly="true">
+ 534883ec444889fbc704241400000048
+-8d3c2466e8e90f488d7c240466e8e80f
+-c7449c4464000000488d7c2404e8ce0f
+-00004883c4445bc35301f701d701cf44
+-01c7428d1c0f488d7c2410e8b00f0000
+-89d85bc34883ec08488d7c2410e89e0f
+-00004883c408c3534883c4804889fb48
+-89e7e8910f0000c7449cf82c01000048
+-89e7e8790f00004883ec805bc3
++8d3c24e8e80f0000488d7c2404e8e60f
++0000c7449c4464000000488d7c2404e8
++cc0f00004883c4445bc35301f701d701
++cf4401c7428d1c0f488d7c2410e8ae0f
++000089d85bc34883ec08488d7c2410e8
++9c0f00004883c408c3534883c4804889
++fb4889e7e88f0f0000c7449cf82c0100
++004889e7e8770f00004883ec805bc3
+ </bytechunk>
+ <symbol space="ram" offset="0x100000" name="arraybottom"/>
+-<symbol space="ram" offset="0x100038" name="paramnodirect"/>
+-<symbol space="ram" offset="0x100054" name="positivestack"/>
+-<symbol space="ram" offset="0x100067" name="arrayslack"/>
++<symbol space="ram" offset="0x10003a" name="paramnodirect"/>
++<symbol space="ram" offset="0x100056" name="positivestack"/>
++<symbol space="ram" offset="0x100069" name="arrayslack"/>
+ </binaryimage>
+ <script>
+   <com>map fun r0x101000 read</com>
+diff --git a/Ghidra/Features/Decompiler/src/decompile/datatests/stackreturn.xml b/Ghidra/Features/Decompiler/src/decompile/datatests/stackreturn.xml
+index 01334d24..8b1b26c5 100644
+--- a/Ghidra/Features/Decompiler/src/decompile/datatests/stackreturn.xml
++++ b/Ghidra/Features/Decompiler/src/decompile/datatests/stackreturn.xml
+@@ -4,11 +4,12 @@
+    Examples of functions returning values in callee relative stack locations
+ -->
+ <bytechunk space="ram" offset="0x100020" readonly="true">
+-4883ec18bf6400000066e8f300488b44
+-24086748a340011000bf01000000be14
+-00000066e8da008b4424089067a35001
+-100090bf02000000be1e00000066e8c1
+-00488b4424086748a358011000c3
++4883ec18bf64000000e8f2000000488b
++4424086748a340011000bf01000000be
++14000000e8d80000008b4424089067a3
++5001100090bf02000000be1e000000e8
++be000000488b4424086748a358011000
++c3
+ </bytechunk>
+ <bytechunk space="ram" offset="0x100120" readonly="true">
+ c3c3c3
+diff --git a/Ghidra/Features/Decompiler/src/decompile/datatests/varcross.xml b/Ghidra/Features/Decompiler/src/decompile/datatests/varcross.xml
+index 936fd45f..2710aae9 100644
+--- a/Ghidra/Features/Decompiler/src/decompile/datatests/varcross.xml
++++ b/Ghidra/Features/Decompiler/src/decompile/datatests/varcross.xml
+@@ -18,8 +18,8 @@ ffffff891db70f00005bc3
+ </bytechunk>
+ <bytechunk space="ram" offset="0x100000d80" readonly="true">
+ 4881ec800000004c8d7c244089f383c3
+-07498bf766e87800895c244066e8b000
+-03442440c3
++07498bf7e877000000895c2440e8ae00
++000003442440c3
+ </bytechunk>
+ <symbol space="ram" offset="0x100000" name="use_array"/>
+ <symbol space="ram" offset="0x10002b" name="store_cross"/>
